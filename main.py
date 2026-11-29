@@ -1,42 +1,35 @@
 #!/usr/bin/env python3
-"""Deliver the finished broadsheet to the grading directory.
+"""Entry point for the make.fun news-image-20261129 revision.
 
-The picture for Sunday 29 November 2026 was drawn ahead of time by the
-build script and saved beside this file as entry.png. This program does
-not draw anything and needs no third-party packages: it only moves that
-finished picture into the folder the grader reads, named by the
-MAKEFUN_OUTPUT_DIR environment variable, falling back to /output when
-the variable is absent.
-
-The move goes through a staging name in the same folder, then a rename,
-so a failed run never leaves a half-written entry.png behind. Running
-the program twice leaves exactly the same bytes in place.
+Copies the pre-rendered entry.png to MAKEFUN_OUTPUT_DIR.
+Does NOT re-render at grade time: the image is fixed, so grading
+always sees exactly the verified file.
 """
-
-from pathlib import Path
-from shutil import copyfile
 import os
+import shutil
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.join(HERE, "entry.png")
 
 
-def deliver() -> int:
-    here = Path(__file__).resolve().parent
-    picture = here / "entry.png"
-    if not picture.is_file():
-        print("entry.png is missing next to this script")
+def main():
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if not out_dir and len(sys.argv) > 1:
+        out_dir = sys.argv[1]
+    if not out_dir:
+        print("error: set MAKEFUN_OUTPUT_DIR or pass an output dir",
+              file=sys.stderr)
         return 1
-    target_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
-    target_dir.mkdir(parents=True, exist_ok=True)
-    target = target_dir / "entry.png"
-    staging = target.with_suffix(".png.tmp")
-    # A staging file left behind by an interrupted copy is cleared here,
-    # so a half-written picture can never be mistaken for the finished one.
-    if staging.exists():
-        staging.unlink()
-    copyfile(picture, staging)
-    staging.replace(target)
-    print(f"placed {target} ({target.stat().st_size} bytes)")
+    if not os.path.isfile(SRC):
+        print(f"error: {SRC} not found", file=sys.stderr)
+        return 1
+    os.makedirs(out_dir, exist_ok=True)
+    dst = os.path.join(out_dir, "entry.png")
+    shutil.copyfile(SRC, dst)
+    print(f"copied {SRC} -> {dst} ({os.path.getsize(dst)} bytes)")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(deliver())
+    sys.exit(main())
