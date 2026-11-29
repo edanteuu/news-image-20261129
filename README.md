@@ -4,20 +4,20 @@
 [![Rank](https://make.fun/badge/news-image-20261129/edanteuu/news-image-20261129/rank.svg)](https://make.fun/bounty/news-image-20261129/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261129)
 [![Reward](https://make.fun/badge/news-image-20261129/edanteuu/news-image-20261129/reward.svg)](https://make.fun/bounty/news-image-20261129?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261129)
 
-One image summing up Sunday 29 November 2026's world news: 42 stories across 10 regions and 17 fields, laid out as a single dense front page. The lead stories are Spain's snap general election, with 38.7 million voters and the far right knocking on the door of government; a third tanker hit by a mine off the Strait of Hormuz, according to Iran's navy; and Taiwan's nuclear referendum passing with 62% voting yes. Every story was verified as happening, or first reported, on Sunday 29 November 2026 (research to 08:15 UTC), or is a new 29 November development of an earlier event labelled CARRY-OVER. Labels: OFFICIAL = confirmed by an authority; REPORTED = reported by a named outlet; CLAIM = one party's claim, not independently confirmed.
+One picture holds Sunday 29 November 2026: 42 stories from 10 regions and 17 fields, set out as a single crowded front page. Spain votes in a snap election while the far right waits at the door; a tanker burns east of Hormuz after striking a mine; Taiwan votes yes to nuclear power.
 
-## Run it
+Each story was checked against its source: it happened, or was first reported, on 29 November 2026 (research ran to 08:15 UTC), or it is a new 29 November development of an older event and is marked CARRY-OVER. OFFICIAL means an authority confirmed it, REPORTED means a named outlet reported it, CLAIM means one side's claim that no one has confirmed.
 
-```bash
+## Running it
+
+```sh
 python3 main.py
 ```
 
-`main.py` uses only the Python standard library and copies the pre-rendered `entry.png` into `MAKEFUN_OUTPUT_DIR`.
+The program needs nothing beyond the standard library: it moves the finished `entry.png` into the folder named by `MAKEFUN_OUTPUT_DIR`, or into `/output` when that variable is unset, and prints where it put the file.
 
-## Licence
+## License
 
-MIT — see LICENSE.
+MIT. The full text sits in LICENSE.
 
----
-
-Built for [make.fun](https://make.fun/?ref=bffn9jba&utm_source=github&utm_medium=readme&utm_campaign=news-image-20261129).
+Made for the make.fun bounty — https://make.fun/bounty/news-image-20261129
