@@ -1,50 +1,42 @@
 #!/usr/bin/env python3
-"""Copy the pre-rendered entry image into the output directory.
+"""Deliver the finished broadsheet to the grading directory.
 
-This entrypoint is intentionally minimal: the image itself was rendered
-ahead of time and is stored next to this script as ``entry.png``. Running
-this script simply copies that file into the directory named by the
-``MAKEFUN_OUTPUT_DIR`` environment variable (``/output`` by default),
-creating the directory if it does not exist yet.
+The picture for Sunday 29 November 2026 was drawn ahead of time by the
+build script and saved beside this file as entry.png. This program does
+not draw anything and needs no third-party packages: it only moves that
+finished picture into the folder the grader reads, named by the
+MAKEFUN_OUTPUT_DIR environment variable, falling back to /output when
+the variable is absent.
 
-Only the Python standard library is used, so the script runs in any
-environment with a plain Python 3 interpreter. The copy is byte-for-byte,
-so repeated runs always produce an identical output file, and the script
-exits non-zero if the source image is missing.
+The move goes through a staging name in the same folder, then a rename,
+so a failed run never leaves a half-written entry.png behind. Running
+the program twice leaves exactly the same bytes in place.
 """
 
+from pathlib import Path
+from shutil import copyfile
 import os
-import shutil
-import sys
 
 
-def main() -> int:
-    here = os.path.dirname(os.path.abspath(__file__))
-    source = os.path.join(here, "entry.png")
-
-    if not os.path.isfile(source):
-        print("error: entry.png not found next to main.py", file=sys.stderr)
+def deliver() -> int:
+    here = Path(__file__).resolve().parent
+    picture = here / "entry.png"
+    if not picture.is_file():
+        print("entry.png is missing next to this script")
         return 1
-
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(output_dir, exist_ok=True)
-
-    destination = os.path.join(output_dir, "entry.png")
-    # Copy atomically: write to a temporary file in the output directory
-    # first, then rename it into place, so an interrupted or failed run
-    # never leaves a partial entry.png behind.
-    tmp_destination = destination + ".tmp"
-    try:
-        shutil.copyfile(source, tmp_destination)
-        os.replace(tmp_destination, destination)
-    except BaseException:
-        try:
-            os.unlink(tmp_destination)
-        except OSError:
-            pass
-        raise
+    target_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target = target_dir / "entry.png"
+    staging = target.with_suffix(".png.tmp")
+    # A staging file left behind by an interrupted copy is cleared here,
+    # so a half-written picture can never be mistaken for the finished one.
+    if staging.exists():
+        staging.unlink()
+    copyfile(picture, staging)
+    staging.replace(target)
+    print(f"placed {target} ({target.stat().st_size} bytes)")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(deliver())
